@@ -15,8 +15,22 @@ export class WeatherPane implements OnDestroy {
   weatherData$: Observable<WeatherData> = this.weatherService.getWeatherAutoRefresh();
   currentDate = signal(new Date());
 
+  // Latest all-sky camera frame, served by the nginx proxy. Re-requested on a
+  // timer with a cache-busting stamp; ngsw-bypass keeps the service worker
+  // from caching every stamped URL.
+  static readonly ALLSKY_PATH = '/allsky/latest.jpg';
+  static readonly ALLSKY_REFRESH_MS = 60_000;
+
+  static allskyUrl(now = Date.now()): string {
+    return `${WeatherPane.ALLSKY_PATH}?ngsw-bypass=true&t=${now}`;
+  }
+
+  allskySrc = signal(WeatherPane.allskyUrl());
+  allskyAvailable = signal(false);
+
   private zone = inject(NgZone);
   private clockTimer!: ReturnType<typeof setInterval>;
+  private allskyTimer!: ReturnType<typeof setInterval>;
 
   constructor() {
     // Update current date every second. Kept outside the Angular zone: a
@@ -28,11 +42,25 @@ export class WeatherPane implements OnDestroy {
       this.clockTimer = setInterval(() => {
         this.currentDate.set(new Date());
       }, 1000);
+      // Same reasoning as the clock: keep the refresh timer out of the zone.
+      this.allskyTimer = setInterval(() => {
+        this.allskySrc.set(WeatherPane.allskyUrl());
+      }, WeatherPane.ALLSKY_REFRESH_MS);
     });
   }
 
   ngOnDestroy(): void {
     clearInterval(this.clockTimer);
+    clearInterval(this.allskyTimer);
+  }
+
+  onAllskyLoad(): void {
+    this.allskyAvailable.set(true);
+  }
+
+  onAllskyError(): void {
+    // Hide rather than show a broken image; the next refresh tries again.
+    this.allskyAvailable.set(false);
   }
 
   DIRECTIONS = [

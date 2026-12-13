@@ -71,6 +71,9 @@ services:
         volumes:
             - ./nginx.conf:/etc/nginx/nginx.conf:ro
             - ./certs:/etc/nginx/certs:ro
+            # All-sky camera output. The directory is mounted rather than the
+            # file so an atomic replace (write temp file, then mv) is picked up.
+            - ${ALLSKY_DIR:-/home/carl/homelab/site/allskyimg}:/srv/allsky:ro
         depends_on:
             - freqframe-api
             - freqframe-ui

@@ -52,6 +52,36 @@ describe('WeatherPane', () => {
     expect(dateElement?.textContent).toContain(new Date().getFullYear().toString());
   });
 
+  describe('all-sky image', () => {
+    it('should request the latest frame past the service worker', () => {
+      const src = component.allskySrc();
+      expect(src.startsWith('/allsky/latest.jpg?')).toBe(true);
+      expect(src).toContain('ngsw-bypass=true');
+    });
+
+    it('should stay hidden until the image loads', () => {
+      expect(component.allskyAvailable()).toBe(false);
+      component.onAllskyLoad();
+      expect(component.allskyAvailable()).toBe(true);
+    });
+
+    it('should hide again when a refresh fails', () => {
+      component.onAllskyLoad();
+      component.onAllskyError();
+      expect(component.allskyAvailable()).toBe(false);
+    });
+
+    it('should re-request the frame on the refresh interval', fakeAsync(() => {
+      // The component under test was built outside fakeAsync, so build one here
+      // to put its timer on the fake clock.
+      const f = TestBed.createComponent(WeatherPane);
+      const before = f.componentInstance.allskySrc();
+      tick(WeatherPane.ALLSKY_REFRESH_MS + 1);
+      expect(f.componentInstance.allskySrc()).not.toBe(before);
+      f.destroy();
+    }));
+  });
+
   describe('getWeatherIcon', () => {
     it('should map icon code 0 rather than reporting it as unknown', () => {
       // 0 is tornado; a falsy check used to render it as the unknown glyph.
