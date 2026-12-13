@@ -1,3 +1,9 @@
+:host {
+  /* Give the content a definite height so the image can fill what's left. */
+  display: block;
+  height: 100%;
+}
+
 .weather-pane-content {
   display: flex;
   flex-direction: column;
@@ -149,28 +155,13 @@
   white-space: nowrap;
 }
 
-/* Conditions on the left, all-sky image on the right */
-.weather-body {
-  display: flex;
-  gap: 1rem;
-  align-items: stretch;
-}
-
-.weather-main {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.weather-main > :last-child {
-  margin-bottom: 0;
-}
-
-/* The image is positioned absolutely so it fills whatever height the
-   conditions column sets, instead of growing the pane. */
+/* All-sky image, under the cards, filling the rest of the pane's height. The
+   image is positioned absolutely so it takes the space left over instead of
+   growing the pane; the min-height keeps it usable when space is tight. */
 .allsky {
   position: relative;
-  flex: 0 1 45%;
-  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 12rem;
   border-radius: 0.75rem;
   overflow: hidden;
   background: #000;

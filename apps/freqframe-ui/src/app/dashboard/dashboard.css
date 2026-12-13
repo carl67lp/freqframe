@@ -4,7 +4,9 @@
   inset: 0;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: 1fr 1.5fr;
+  /* Even split: the weather pane needs the height for the all-sky image; the
+     chore list scrolls within its own pane. */
+  grid-template-rows: 1fr 1fr;
   gap: 1rem;
   padding: 1rem;
   background-color: var(--form-element-background-color);

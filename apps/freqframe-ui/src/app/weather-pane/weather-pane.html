@@ -6,9 +6,6 @@
   <p>Weather data unavailable.</p>
   } @else {
 
-  <div class="weather-body">
-  <div class="weather-main">
-
   <!-- Current Conditions - Prominent Display. Rendered from the PWS reading
        alone, so a forecast outage cannot blank out the whole pane. -->
   <div class="current-conditions">
@@ -58,8 +55,6 @@
   </div>
   }
 
-  </div>
-
   <!-- All-sky camera. Kept in the DOM while hidden so the periodic refresh
        can bring it back once the file reappears. -->
   <div class="allsky" [class.allsky-hidden]="!allskyAvailable()">
@@ -69,7 +64,6 @@
       (load)="onAllskyLoad()"
       (error)="onAllskyError()"
     />
-  </div>
   </div>
 
   }
